@@ -46,7 +46,7 @@ class ScheduleService:
 
     def save_generated(self, items, replace_days=()):
         """Simpan hasil solver (satu transaksi).
-        items: [{day, school, class_name, start, end, duration, required, teachers:[nama kanonik]}]
+        items: [{day, school, class_name, start, end, duration, required, teachers:[id guru]}]
         - Sesi dengan kunci sama (hari+sekolah+kelas+jam) ditimpa.
         - replace_days: hari yang dikosongkan dulu sebelum menyimpan.
         - Sesi lain yang sudah tersimpan TIDAK disentuh."""
@@ -69,7 +69,7 @@ class ScheduleService:
                 sessions.delete_sessions(dup)
 
             for it in items:
-                teachers = resolver.resolve(it["teachers"]) if it["teachers"] else []
+                teachers = resolver.resolve_ids(it["teachers"]) if it["teachers"] else []
                 school_id, created = schools.find_or_create(it["school"])
                 if created:
                     created_schools.append(it["school"])
@@ -98,14 +98,14 @@ class ScheduleService:
                              f"jumlah guru dipilih ({n_teachers}).")
         return required
 
-    def save_manual(self, day, school, class_name, s, e, teacher_names, required=None):
-        """Simpan pilihan admin untuk SATU sesi. Sesi dengan kunci sama ditimpa."""
-        if not teacher_names:
+    def save_manual(self, day, school, class_name, s, e, teacher_ids, required=None):
+        """Simpan pilihan admin untuk SATU sesi. Sesi dengan kunci sama ditimpa. Guru dipilih lewat id."""
+        if not teacher_ids:
             raise BadRequest("Pilih minimal satu guru.")
         with self.db.begin() as conn:
             sessions = SessionRepository(conn)
             schools = SchoolRepository(conn)
-            teachers = TeacherResolver(TeacherRepository(conn)).resolve(teacher_names, reject_duplicates=True)
+            teachers = TeacherResolver(TeacherRepository(conn)).resolve_ids(teacher_ids, reject_duplicates=True)
             required = self._validate_required(required, len(teachers))
             school_id, created = schools.find_or_create(school)
             class_id = sessions.class_id(school_id, class_name)
@@ -120,7 +120,7 @@ class ScheduleService:
             sid = sessions.insert_session(day, class_id, s, e, e - s, required, [t[0] for t in teachers])
             WorkloadRepository(conn).rebuild([day])
         return {"session_id": sid, "replaced": bool(same), "school_created": created,
-                "teachers": [t[1] for t in teachers]}
+                "teachers": [{"id": t[0], "name": t[1]} for t in teachers]}
 
     # ---- sesi: baca / ubah / hapus ----
 
@@ -130,7 +130,7 @@ class ScheduleService:
             r = sessions.get_detail(session_id)
             if not r:
                 raise NotFound(f"Sesi dengan id {session_id} tidak ditemukan.")
-            teachers = sessions.teacher_names(session_id)
+            teachers = sessions.session_teachers(session_id)
         return {"session_id": r[0], "day": r[1], "school": r[2], "class_name": r[3],
                 "time_slot": f"{r[4]} - {r[5]}", "duration_minutes": r[6],
                 "required_teachers_count": r[7], "teachers": teachers}
@@ -151,7 +151,7 @@ class ScheduleService:
             s, e = changes.get("slot", (int(cur[4]), int(cur[5])))
 
             if "teachers" in changes:
-                teachers = TeacherResolver(TeacherRepository(conn)).resolve(
+                teachers = TeacherResolver(TeacherRepository(conn)).resolve_ids(
                     changes["teachers"], reject_duplicates=True)
                 if not teachers:
                     raise BadRequest("Daftar guru tidak boleh kosong. Untuk menghapus sesi pakai DELETE.")
@@ -220,7 +220,7 @@ class ScheduleService:
                     "teachers": [],
                 }
             if r["teacher"]:
-                result[r["id"]]["teachers"].append(r["teacher"])
+                result[r["id"]]["teachers"].append({"id": r["teacher_id"], "name": r["teacher"]})
         return list(result.values())
 
     def list_workload(self, day):

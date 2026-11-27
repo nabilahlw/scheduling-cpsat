@@ -89,7 +89,7 @@ class TeacherService:
             WorkloadRepository(conn).rebuild(days)
         return {"deleted": teacher_id, "assignments_removed": n}
 
-    def resolve_names(self, names):
-        """Untuk dipakai sebelum solver: kembalikan nama kanonik (urutan terjaga)."""
+    def resolve_ids(self, ids):
+        """Untuk dipakai sebelum solver: [(id, nama)] sesuai urutan masukan (id dobel digabung)."""
         with self.db.connect() as conn:
-            return [n for _, n in TeacherResolver(TeacherRepository(conn)).resolve(names)]
+            return TeacherResolver(TeacherRepository(conn)).resolve_ids(ids)

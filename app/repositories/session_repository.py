@@ -124,9 +124,10 @@ class SessionRepository(BaseRepository):
             FROM sessions se JOIN classes c ON c.id = se.class_id JOIN schools sc ON sc.id = c.school_id
             WHERE se.id = :i""", {"i": session_id}).first()
 
-    def teacher_names(self, session_id: int) -> List[str]:
-        return [x[0] for x in self.execute(
-            "SELECT t.name FROM assignments a JOIN teachers t ON t.id = a.teacher_id "
+    def session_teachers(self, session_id: int) -> List[dict]:
+        """Guru yang bertugas di satu sesi: [{id, name}] urut nama."""
+        return [{"id": x[0], "name": x[1]} for x in self.execute(
+            "SELECT t.id, t.name FROM assignments a JOIN teachers t ON t.id = a.teacher_id "
             "WHERE a.session_id = :i ORDER BY t.name", {"i": session_id}).all()]
 
     def get_for_update(self, session_id: int):
@@ -155,7 +156,7 @@ class SessionRepository(BaseRepository):
             SELECT s.id, sc.name AS school, cl.name AS class_name,
                    TIME_FORMAT(s.start_time, '%H:%i') AS start_time,
                    TIME_FORMAT(s.end_time, '%H:%i') AS end_time,
-                   s.required_teachers_count AS required, t.name AS teacher
+                   s.required_teachers_count AS required, t.id AS teacher_id, t.name AS teacher
             FROM sessions s
             JOIN classes cl ON s.class_id = cl.id
             JOIN schools sc ON cl.school_id = sc.id

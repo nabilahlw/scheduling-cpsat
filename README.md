@@ -23,7 +23,6 @@ scheduling-cpsat/
 │   │   ├── schedule/      generate · generate-multi · manual · [day]
 │   │   ├── sessions/      [session_id]
 │   │   ├── workload/      [day]
-│   │   ├── invoices/      daftar/buat invoice · [invoice_id] · [invoice_id]/status
 │   │   └── db-test/       cek koneksi database
 │   │
 │   ├── docs/              dokumentasi API
@@ -35,7 +34,7 @@ scheduling-cpsat/
 │   │   ├── database.py        Database (engine + transaksi)
 │   │   ├── security.py        PasswordHasher, TokenService (JWT)
 │   │   ├── container.py       Container, merakit semua service & repository
-│   │   ├── dependencies.py    get_current_user, READ / SCHED / FIN / ADMIN_ONLY
+│   │   ├── dependencies.py    get_current_user, READ / SCHED / ADMIN_ONLY
 │   │   ├── router_loader.py   FileRouter + dekorator @route
 │   │   ├── error_handlers.py  error → respons JSON
 │   │   └── errors.py          AppError, BadRequest, NotFound, Conflict, ...

@@ -9,5 +9,5 @@ from app.schemas.people import AvailabilityItem
 
 @route(dependencies=[SCHED])
 def POST(items: List[AvailabilityItem]):
-    saved = container.availability.set_bulk([(it.teacher_name, it.day, it.ranges) for it in items])
+    saved = container.availability.set_bulk([(it.teacher_id, it.day, it.ranges) for it in items])
     return {"saved": saved}

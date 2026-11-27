@@ -74,39 +74,8 @@ CREATE TABLE IF NOT EXISTS users (
   id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
   username VARCHAR(50) NOT NULL,
   password_hash VARCHAR(255) NOT NULL,
-  role VARCHAR(20) NOT NULL,            -- admin | scheduler | finance | viewer
+  role VARCHAR(20) NOT NULL,            -- saat ini hanya: admin
   is_active TINYINT(1) NOT NULL DEFAULT 1,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_users_username (username)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- ---- Invoice / kuitansi ----
-CREATE TABLE IF NOT EXISTS invoices (
-  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  invoice_number VARCHAR(30) NOT NULL,
-  school_id INT NOT NULL,
-  issue_date DATE NOT NULL,
-  due_date DATE NULL,
-  notes VARCHAR(500) NULL,
-  status VARCHAR(15) NOT NULL DEFAULT 'DRAFT',   -- DRAFT | SENT | PAID | CANCELLED
-  total_amount BIGINT NOT NULL DEFAULT 0,        -- Rupiah, bilangan bulat
-  paid_at DATETIME NULL,
-  created_by INT NULL,
-  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  deleted_at DATETIME NULL,
-  UNIQUE KEY uq_invoice_number (invoice_number),
-  KEY idx_invoices_school (school_id),
-  CONSTRAINT fk_invoice_school FOREIGN KEY (school_id) REFERENCES schools(id),
-  CONSTRAINT fk_invoice_user FOREIGN KEY (created_by) REFERENCES users(id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-CREATE TABLE IF NOT EXISTS invoice_items (
-  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  invoice_id INT NOT NULL,
-  description VARCHAR(255) NOT NULL,
-  quantity INT NOT NULL,
-  unit_price BIGINT NOT NULL,
-  subtotal BIGINT NOT NULL,
-  CONSTRAINT fk_item_invoice FOREIGN KEY (invoice_id) REFERENCES invoices(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

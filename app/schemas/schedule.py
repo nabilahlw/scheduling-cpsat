@@ -16,10 +16,10 @@ class SchoolItem(BaseModel):
 
 
 class GenerateOptions(BaseModel):
-    available_teachers: List[str]
+    available_teachers: List[int]          # id guru (GET /api/teachers)
     replace_day: bool = False              # True: kosongkan hari itu dulu
     continuity: bool = True                # sedikit mungkin guru berbeda per sekolah
-    teacher_priority: Dict[str, int] = {}  # {"Mr Tama": 5} 1..5, default 3
+    teacher_priority: Dict[int, int] = {}  # {"1": 5} = id guru -> prioritas 1..5, default 3
     max_daily_minutes: Optional[int] = Field(None, gt=0)
     max_weekly_minutes: Optional[int] = Field(None, gt=0)
 
@@ -43,7 +43,7 @@ class ManualScheduleRequest(BaseModel):
     school_name: str
     class_name: str
     time_slot: str                      # "07:00-08:30"
-    teachers: List[str]
+    teachers: List[int]                 # id guru
     required_teachers_count: Optional[int] = None
 
 
@@ -52,5 +52,5 @@ class SessionUpdate(BaseModel):
     school_name: Optional[str] = None
     class_name: Optional[str] = None
     time_slot: Optional[str] = None
-    teachers: Optional[List[str]] = None
+    teachers: Optional[List[int]] = None  # id guru
     required_teachers_count: Optional[int] = None

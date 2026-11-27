@@ -1,3 +1,6 @@
+# memasang fastapi, uvicorn, ortools, sqlalchemy, pymysql, pyjwt, python-dotenv, pytest, dan httpx.
+# python3 -m pip install -r requirements.txt
+
 fastapi
 uvicorn
 ortools
@@ -8,3 +11,5 @@ pyjwt
 python-dotenv
 pytest
 httpx
+
+

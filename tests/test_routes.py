@@ -21,9 +21,6 @@ EXPECTED = {
     ("GET", "/api/sessions/{session_id}"), ("PATCH", "/api/sessions/{session_id}"),
     ("DELETE", "/api/sessions/{session_id}"),
     ("GET", "/api/workload/{day}"),
-    ("POST", "/api/invoices"), ("GET", "/api/invoices"),
-    ("GET", "/api/invoices/{invoice_id}"), ("PATCH", "/api/invoices/{invoice_id}"),
-    ("DELETE", "/api/invoices/{invoice_id}"), ("POST", "/api/invoices/{invoice_id}/status"),
 }
 
 

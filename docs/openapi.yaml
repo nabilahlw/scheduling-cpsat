@@ -839,9 +839,10 @@ components:
   schemas:
     AvailabilityItem:
       properties:
-        teacher_name:
-          type: string
-          title: Teacher Name
+        teacher_id:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Teacher Id
         day:
           type: string
           title: Day
@@ -854,7 +855,7 @@ components:
           title: Ranges
       type: object
       required:
-      - teacher_name
+      - teacher_id
       - day
       - ranges
       title: AvailabilityItem
@@ -911,7 +912,7 @@ components:
           title: Time Slot
         teachers:
           items:
-            type: string
+            type: integer
           type: array
           title: Teachers
         required_teachers_count:
@@ -931,7 +932,7 @@ components:
       properties:
         available_teachers:
           items:
-            type: string
+            type: integer
           type: array
           title: Available Teachers
         replace_day:
@@ -1000,7 +1001,7 @@ components:
       properties:
         available_teachers:
           items:
-            type: string
+            type: integer
           type: array
           title: Available Teachers
         replace_day:
@@ -1110,7 +1111,7 @@ components:
         teachers:
           anyOf:
           - items:
-              type: string
+              type: integer
             type: array
           - type: 'null'
           title: Teachers
@@ -1187,4 +1188,3 @@ components:
     HTTPBearer:
       type: http
       scheme: bearer
-

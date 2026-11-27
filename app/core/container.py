@@ -72,10 +72,5 @@ class Container:
         from app.services.generation_service import GenerationService
         return GenerationService(self.teachers, self.availability, self.schedule, self.solver)
 
-    @cached_property
-    def invoices(self):
-        from app.services.invoice_service import InvoiceService
-        return InvoiceService(self.db)
-
 
 container = Container()

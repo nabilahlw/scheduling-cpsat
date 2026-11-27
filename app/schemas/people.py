@@ -1,6 +1,6 @@
 from typing import List
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class NameBody(BaseModel):
@@ -9,6 +9,6 @@ class NameBody(BaseModel):
 
 
 class AvailabilityItem(BaseModel):
-    teacher_name: str
+    teacher_id: int = Field(..., gt=0)  # id dari GET /api/teachers
     day: str
     ranges: List[List[str]]  # [["07:00","10:00"],["13:00","16:00"]]

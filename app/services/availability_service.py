@@ -30,17 +30,15 @@ class AvailabilityService:
         return TimeUtil.merge_ranges(parsed)
 
     def set_bulk(self, items):
-        """items: [(nama_guru, hari, ranges)]. Semua divalidasi dulu; tersimpan atomik.
+        """items: [(id_guru, hari, ranges)]. Semua divalidasi dulu; tersimpan atomik.
         Rentang yang saling menempel/beririsan digabung."""
-        prepared = [(NameUtil.clean(n, "Nama guru", 100), TimeUtil.normalize_day(d), self._clean_ranges(r))
-                    for n, d, r in items]
+        prepared = [(tid, TimeUtil.normalize_day(d), self._clean_ranges(r)) for tid, d, r in items]
         with self.db.begin() as conn:
-            resolved = TeacherResolver(TeacherRepository(conn)).resolve([p[0] for p in prepared])
-            by_lower = {name.lower(): (tid, name) for tid, name in resolved}
+            resolved = TeacherResolver(TeacherRepository(conn)).resolve_ids([p[0] for p in prepared])
+            name_by_id = dict(resolved)
             repo = AvailabilityRepository(conn)
-            for name, day, rng in prepared:
-                tid, canon = by_lower[name.lower()]
-                repo.upsert(tid, canon, day, rng)
+            for tid, day, rng in prepared:
+                repo.upsert(tid, name_by_id[tid], day, rng)
         return len(prepared)
 
     def delete(self, teacher_id, day=None):
@@ -82,17 +80,18 @@ class AvailabilityService:
             b = self.conflicts.find(busy.get(tid, []), s, e, school, buffer)
             konflik = (f"sudah bertugas {TimeUtil.hhmm(b['start'])}-{TimeUtil.hhmm(b['end'])} "
                        f"di {b['school']}") if b else None
+            guru = {"id": tid, "name": name}
             if tid in avail:
                 if not any(a <= s and e <= z for a, z in avail[tid]):
-                    ditolak.append({"name": name, "alasan": "di luar jam ketersediaan"})
+                    ditolak.append({**guru, "alasan": "di luar jam ketersediaan"})
                 elif konflik:
-                    ditolak.append({"name": name, "alasan": konflik})
+                    ditolak.append({**guru, "alasan": konflik})
                 else:
-                    tersedia.append(name)
+                    tersedia.append(guru)
             elif konflik:
-                ditolak.append({"name": name, "alasan": konflik})
+                ditolak.append({**guru, "alasan": konflik})
             else:
-                tidak_ada_data.append(name)
+                tidak_ada_data.append(guru)
         return {"tersedia": tersedia, "belum_ada_data_ketersediaan": tidak_ada_data,
                 "tidak_tersedia": ditolak}
 
@@ -109,7 +108,7 @@ class AvailabilityService:
                          "start": TimeUtil.hhmm(u["start"]), "end": TimeUtil.hhmm(u["end"])} for u in used]
             used_min = sum(u["end"] - u["start"] for u in used)
             if tid not in avail:
-                no_data.append({"name": name, "assigned": assigned})
+                no_data.append({"teacher_id": tid, "name": name, "assigned": assigned})
                 continue
             blocks = []
             for u in used:
